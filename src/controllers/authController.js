@@ -12,6 +12,7 @@ const SALT_ROUNDS = 10;
 async function register(req, res) {
   const userData = req.validatedBody;
 
+  // Check karna ki user pehle se registered hai ya nahi. 
   const existingUser = await userModel.findByEmailOrPhone(
     userData.email,
     userData.phone_number
@@ -94,7 +95,27 @@ async function login(req, res) {
   });
 }
 
+/**
+ * Returns the authenticated user's profile.
+ * GET /api/auth/profile
+ */
+async function getProfile(req, res) {
+  const user = await userModel.findById(req.user.id);
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: 'Profile fetched successfully',
+    data: {
+      user,
+    },
+  });
+}
+
 module.exports = {
   register,
   login,
+  getProfile,
 };
